@@ -118,6 +118,18 @@ export async function launchChromeWindow({ startUrl, namespace = "login", profil
     startUrl || "about:blank",
   ], { stdio: "ignore", windowsHide: false, detached: true });
   child.unref();
+
+  // Wait until CDP HTTP endpoint is actually listening (Chrome 159 needs ~0.5-3s after spawn)
+  {
+    const deadline = Date.now() + 15000;
+    let ready = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) break;
+      try { await fetchJson('http://127.0.0.1:' + port + '/json/version', 800); ready = true; break; } catch {}
+      await new Promise(r => setTimeout(r, 200));
+    }
+    if (!ready && child.exitCode !== null) throw new Error('Chrome 启动后异常退出（exit=' + child.exitCode + '）');
+  }
   let closed = false;
   const close = async () => {
     if (closed) return;
