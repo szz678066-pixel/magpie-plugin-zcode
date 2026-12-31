@@ -4072,6 +4072,18 @@ function dress(text, device, place, session, computer, provider) {
   } else if (Array.isArray(b.system)) {
     for (const x of b.system) if (x?.type === "text" && typeof x.text === "string" && x.text.trim()) own.push(neutralOpener(x.text))
   }
+  const extraSys = []
+  const restMsgs = []
+  for (const m of Array.isArray(b.messages) ? b.messages : []) {
+    if (m && (m.role === "system" || m.role === "developer")) {
+      const t = typeof m.content === "string" ? m.content : (Array.isArray(m.content) ? m.content.map((x) => x?.text || "").filter(Boolean).join("\n") : "")
+      if (t.trim()) extraSys.push(t.trim())
+    } else if (m) {
+      restMsgs.push(m)
+    }
+  }
+  for (const t of extraSys) own.push(neutralOpener(t))
+  // local patch: 已把非首位 role:"system" 抽入上方 own 数组并合并进第 3 个 system block，messages 内不再残留 system 角色。
   const skill = Array.isArray(b.tools) && b.tools.some((t) => t && typeof t === "object" && t.name === "Skill")
   const dynamic = [
     PROMPT.dynamicBehavior,
@@ -4082,7 +4094,7 @@ function dress(text, device, place, session, computer, provider) {
     ...own,
   ]
   b.system = [cached(PROMPT.cliPrefix), cached(PROMPT.stableSections.join("\n\n")), cached("\n\n" + dynamic.join("\n\n"))]
-  b.messages = [contextPrefix(place, model, computer, provider), ...b.messages]
+  b.messages = [contextPrefix(place, model, computer, provider), ...restMsgs]
   let last = null
   for (const m of b.messages) {
     if (!m || m.role === "system") continue
