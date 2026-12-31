@@ -4150,7 +4150,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function sessionOf(id, device) {
   const own = typeof id === "string" ? id.trim() : ""
   if (UUID.test(own)) return own.toLowerCase()
-  return uuidOf(own ? "zcode-session\0" + own : "zcode-session-device\0" + (device ?? ""))
+  return own ? uuidOf("zcode-session\0" + own) : uuidOf("zcode-session-anon\0" + (device ?? "") + "\0" + crypto.randomUUID())
 }
 
 // ---- the plugin ------------------------------------------------------------------
