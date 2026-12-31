@@ -109,7 +109,6 @@ export async function launchChromeWindow({ startUrl, namespace = "login", profil
   const port = await freePort();
   const child = spawn(exe, [
     `--remote-debugging-port=${port}`,
-    "--remote-debugging-address=127.0.0.1",
     `--user-data-dir=${dir}`,
     "--no-first-run",
     "--no-default-browser-check",
@@ -173,7 +172,6 @@ export async function runChromeLogin({
   const port = await freePort();
   const args = [
     `--remote-debugging-port=${port}`,
-    "--remote-debugging-address=127.0.0.1",
     `--user-data-dir=${dir}`,
     "--no-first-run",
     "--no-default-browser-check",
